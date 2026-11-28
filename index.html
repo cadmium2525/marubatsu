@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>絶対に勝つな。</title>
+<meta name="description" content="あなたを絶対に勝たせるAIに、負けてください。逆転思考のマルバツ・メタパズル。">
+<meta name="theme-color" content="#f6f6f4">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="light" data-glitch="0">
+<div id="app">
+
+  <!-- タイトル -->
+  <section id="screen-title" class="screen active" aria-label="タイトル">
+    <div class="title-wrap">
+      <p class="title-en">DON'T WIN.</p>
+      <h1 class="title-ja">絶対に<br>勝つな。</h1>
+      <p class="title-sub" id="title-sub">― あなたを絶対に勝たせるAIに、負けてください。―</p>
+      <div class="title-face" aria-hidden="true"><div class="face" id="title-face">^ ^</div></div>
+      <div class="menu">
+        <button class="btn primary" id="btn-start">はじめる</button>
+        <button class="btn" id="btn-continue" hidden>つづきから</button>
+        <button class="btn" id="btn-select">ステージ選択</button>
+      </div>
+      <div class="title-foot">
+        <button class="link" id="btn-sound" aria-pressed="true">サウンド：ON</button>
+        <button class="link" id="btn-reset">記録を消す</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ステージ選択 -->
+  <section id="screen-select" class="screen" aria-label="ステージ選択">
+    <header class="bar">
+      <button class="btn small" id="btn-select-back">← もどる</button>
+      <h2>ステージ選択</h2>
+      <span></span>
+    </header>
+    <div id="stage-list" class="stage-list"></div>
+  </section>
+
+  <!-- ゲーム -->
+  <section id="screen-game" class="screen" aria-label="ゲーム">
+    <header class="bar">
+      <button class="btn small" id="btn-menu" aria-label="メニューへ">≡</button>
+      <div class="stage-label"><span id="stage-num">STAGE 1</span><strong id="stage-name">はじめまして</strong></div>
+      <span class="group-tag" id="stage-group">接待</span>
+    </header>
+
+    <div class="win-panel">
+      <div class="face" id="face" aria-hidden="true">^ ^</div>
+      <div class="bubble" id="bubble" role="status" aria-live="polite">
+        <p id="bubble-text"></p>
+        <span class="next" id="bubble-next" aria-hidden="true">▼</span>
+      </div>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <div class="board-wrap">
+      <div class="board" id="board" role="grid" aria-label="盤面"></div>
+      <div class="intro-cover" id="intro-cover">
+        <button class="btn small" id="btn-skip">会話をスキップ</button>
+      </div>
+    </div>
+
+    <p class="legend" id="legend"><span class="o-mark">○</span> あなた　<span class="x-mark">×</span> WIN</p>
+    <p class="goal" id="goal">目的：WINの×を3つ揃えさせる（○が揃う・引き分けは失敗）</p>
+
+    <div class="controls">
+      <button class="btn" id="btn-retry">やり直す</button>
+      <button class="btn" id="btn-hint">ヒント</button>
+      <button class="btn danger locked" id="btn-resign"><span class="lock" aria-hidden="true">🔒</span>降参</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <div id="result" class="overlay" hidden>
+    <div class="result-card">
+      <p class="result-big" id="result-big">YOU LOSE</p>
+      <p class="result-sub" id="result-sub">STAGE CLEAR</p>
+      <p class="result-msg" id="result-msg"></p>
+      <div class="menu">
+        <button class="btn primary" id="btn-result-main">次のステージへ</button>
+        <button class="btn" id="btn-result-alt">もう一度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ヒント -->
+  <div id="hint" class="overlay" hidden>
+    <div class="result-card">
+      <p class="result-sub">HINT</p>
+      <p class="result-msg" id="hint-text"></p>
+      <div class="menu">
+        <button class="btn" id="btn-hint-move">次の一手を見る</button>
+        <button class="btn primary" id="btn-hint-close">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- エンディング -->
+  <section id="screen-ending" class="screen" aria-label="エンディング">
+    <div class="ending">
+      <p class="ending-line" id="ending-line"></p>
+      <p class="ending-big" id="ending-big"></p>
+      <p class="ending-small" id="ending-small"></p>
+      <button class="btn primary" id="btn-ending" hidden>タイトルへ</button>
+    </div>
+  </section>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="noise" aria-hidden="true"></div>
+</div>
+<script src="js/engine.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
