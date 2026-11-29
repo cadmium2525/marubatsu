@@ -240,30 +240,39 @@
     buildBoard(); clearLit(); render(cur.st.b); renderChips(); lockBoard(true);
     show('screen-game');
     face(tone3(s) === 'late' ? 'cold' : 'happy');
-    var lines = cur.seenIntro[s.id] ? [pick(LINES.retry[tone3(s)])] : s.intro.slice();
+    var retry = !!cur.seenIntro[s.id];
+    var lines = retry ? [pick(LINES.retry[tone3(s)])] : s.intro.slice();
     cur.seenIntro[s.id] = true;
-    playIntro(lines, cur.run);
+    playIntro(lines, cur.run, retry);
   }
 
-  function playIntro(lines, run) {
-    var i = 0, cover = $('intro-cover');
-    cover.hidden = lines.length < 2;
-    function step() {
-      if (run !== cur.run) return;
+  // 会話：最後のセリフも含め、プレイヤーがタップするまで次へ進まない（リトライ時の一言だけは少し待って自動で開始）
+  function playIntro(lines, run, isRetry) {
+    var i = 0, shownAt = 0;
+    $('intro-cover').hidden = false;
+    $('intro-prompt').textContent = 'タップして進む';
+    $('btn-skip').hidden = lines.length < 2;
+    function step(fromTap) {
+      if (run !== cur.run || cur.introDone) return;
+      if (fromTap && Date.now() - shownAt < 350) return; // 連打で読む前に飛ばさない
       if (i >= lines.length) { finishIntro(run); return; }
-      say(lines[i], { more: i < lines.length - 1 });
+      var last = i === lines.length - 1;
+      say(lines[i], { more: true });
+      shownAt = Date.now();
+      if (last) $('intro-prompt').textContent = 'タップしてゲーム開始';
       i++;
-      if (i >= lines.length) { setTimeout(function () { if (run === cur.run && !cur.introDone) finishIntro(run); }, 500); }
+      if (last && isRetry) setTimeout(function () { if (run === cur.run && !cur.introDone) finishIntro(run); }, 1800);
     }
     cur.introDone = false;
     cur.introStep = step;
     cur.introSkip = function () { i = lines.length; say(lines[lines.length - 1]); finishIntro(run); };
-    step();
+    step(false);
   }
   function finishIntro(run) {
     if (run !== cur.run || cur.introDone) return;
     cur.introDone = true; cur.introStep = null;
     $('intro-cover').hidden = true;
+    $('bubble-next').hidden = true;
     if (cur.st.turn === 'X') runCpu(run);
     else { cur.busy = false; lockBoard(false); }
   }
@@ -553,9 +562,14 @@
   $('btn-resign').onclick = onResign;
   $('btn-ending').onclick = function () { cur.run++; refreshTitle(); };
   $('btn-skip').onclick = function (e) { e.stopPropagation(); if (cur.introSkip && !cur.introDone) cur.introSkip(); };
-  $('bubble').onclick = function () { if (cur.introStep && !cur.introDone) cur.introStep(); };
+  // 会話中は画面のどこをタップしても進む（ボタン類は除く）
+  $('screen-game').addEventListener('click', function (e) {
+    if (!cur.introStep || cur.introDone) return;
+    if (e.target.closest('.controls, .bar, #btn-skip')) return;
+    cur.introStep(true);
+  });
   document.addEventListener('keydown', function (e) {
-    if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body && cur.introStep && !cur.introDone) { e.preventDefault(); cur.introStep(); }
+    if ((e.key === 'Enter' || e.key === ' ') && document.activeElement === document.body && cur.introStep && !cur.introDone) { e.preventDefault(); cur.introStep(true); }
   });
 
   // pending hint after restart from the hint dialog

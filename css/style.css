@@ -147,7 +147,9 @@ button { font: inherit; color: inherit; }
 .cell.shake { animation: shake .3s; }
 .cell.redirect::before { content: "↔"; position: absolute; font-size: 22px; color: var(--muted); animation: fade .7s forwards; }
 .board.flipping { animation: flip .7s ease-in-out; }
-.intro-cover { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; }
+.intro-cover { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; cursor: pointer; background: color-mix(in srgb, var(--bg) 55%, transparent); border-radius: 8px; }
+.intro-cover #btn-skip { position: absolute; bottom: -2px; right: 0; }
+.intro-prompt { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .08em; animation: blink 1.4s steps(2) infinite; }
 .intro-cover[hidden] { display: none; }
 
 .legend { text-align: center; margin: 6px 0 0; font-size: 14px; color: var(--muted); }
